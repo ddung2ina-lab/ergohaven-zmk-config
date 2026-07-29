@@ -105,31 +105,38 @@
     };
 };
 
-&trackball { cpi = <1000>; };
+/*
+ * Sensor resolution is doubled (1000 -> 2000) purely to make the input
+ * finer-grained; every scaler below is doubled to match, so the actual cursor
+ * and scroll speeds are unchanged. More counts per mm means zip_xy_scaler --
+ * which tracks remainders -- crosses its threshold at more even intervals, so
+ * scroll ticks come out evenly spaced instead of clumping at low speed.
+ */
+&trackball { cpi = <2000>; };
 
 &trackball_listener {
     /* Default (Base layer): trackball movement = SCROLL */
     input-processors =
         <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
-        <&zip_xy_scaler 1 32>,
+        <&zip_xy_scaler 1 64>,
         <&zip_xy_to_scroll_mapper &zip_scroll_snap>;
 
     scroller {
         layers = <1>;
         input-processors =
             <&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>,
-            <&zip_xy_scaler 1 32>,
+            <&zip_xy_scaler 1 64>,
             <&zip_xy_to_scroll_mapper &zip_scroll_snap>;
     };
 
     /* Hold right button: move cursor (POINTING) */
     pointer {
         layers = <2>;
-        input-processors = <&zip_xy_scaler 9 20>;
+        input-processors = <&zip_xy_scaler 9 40>;
     };
 
     adjust {
         layers = <3>;
-        input-processors = <&zip_xy_scaler 1 8>;
+        input-processors = <&zip_xy_scaler 1 16>;
     };
 };
